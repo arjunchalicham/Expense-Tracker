@@ -60,35 +60,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     }
   };
-
+  
   const signUp = async (email: string, password: string, fullName: string) => {
-    try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-      });
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+    });
 
-      if (error) return { error };
+    if (error) return { error };
 
-      if (data.user) {
-        const { error: profileError } = await supabase
-          .from('profiles')
-          .insert([
-            {
-              id: data.user.id,
-              email: data.user.email!,
-              full_name: fullName,
-            },
-          ]);
+    // ❌ Do NOT insert into profiles manually.
+    // ✅ Database trigger creates profile automatically.
 
-        if (profileError) return { error: profileError };
-      }
+    return { error: null };
+  } catch (error) {
+    return { error };
+  }
+};
 
-      return { error: null };
-    } catch (error) {
-      return { error };
-    }
-  };
+  // const signUp = async (email: string, password: string, fullName: string) => {
+  //   try {
+  //     const { data, error } = await supabase.auth.signUp({
+  //       email,
+  //       password,
+  //     });
+
+  //     if (error) return { error };
+
+  //     if (data.user) {
+  //       const { error: profileError } = await supabase
+  //         .from('profiles')
+  //         .insert([
+  //           {
+  //             id: data.user.id,
+  //             email: data.user.email!,
+  //             full_name: fullName,
+  //           },
+  //         ]);
+
+  //       if (profileError) return { error: profileError };
+  //     }
+
+  //     return { error: null };
+  //   } catch (error) {
+  //     return { error };
+  //   }
+  // };
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({
