@@ -13,27 +13,56 @@ export default function Auth() {
   const { signIn, signUp } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
+  e.preventDefault();
+  setError('');
+  setSuccess('');
+  setLoading(true);
 
-    try {
-      if (isLogin) {
-        const { error } = await signIn(email, password);
-        if (error) throw error;
-      } else {
-        if (!fullName.trim()) {
-          throw new Error('Please enter your full name');
-        }
-        const { error } = await signUp(email, password, fullName);
-        if (error) throw error;
+  try {
+    if (isLogin) {
+      const { error } = await signIn(email, password);
+      if (error) throw error;
+
+      setSuccess('Logged in successfully!');
+    } else {
+      if (!fullName.trim()) {
+        throw new Error('Please enter your full name');
       }
-    } catch (err: any) {
-      setError(err.message || 'An error occurred');
-    } finally {
-      setLoading(false);
+
+      const { error } = await signUp(email, password, fullName);
+      if (error) throw error;
+
+      setSuccess('Signup successful! Check your email to confirm your account.');
     }
-  };
+  } catch (err: any) {
+    setError(err.message || 'An error occurred');
+  } finally {
+    setLoading(false);
+  }
+};
+
+  // const handleSubmit = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+  //   setError('');
+  //   setLoading(true);
+
+  //   try {
+  //     if (isLogin) {
+  //       const { error } = await signIn(email, password);
+  //       if (error) throw error;
+  //     } else {
+  //       if (!fullName.trim()) {
+  //         throw new Error('Please enter your full name');
+  //       }
+  //       const { error } = await signUp(email, password, fullName);
+  //       if (error) throw error;
+  //     }
+  //   } catch (err: any) {
+  //     setError(err.message || 'An error occurred');
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 flex items-center justify-center p-4">
